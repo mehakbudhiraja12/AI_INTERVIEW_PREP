@@ -1,37 +1,30 @@
-// server.js
 const express = require("express");
 const mongoose = require("mongoose");
-const cors = require("cors");
 const dotenv = require("dotenv");
+const cors = require("cors");
+const helmet = require("helmet");
+const morgan = require("morgan");
+const rateLimit = require("express-rate-limit");
 
 dotenv.config();
 const app = express();
 
-// Middleware
+app.use(express.json({ limit: "1mb" }));
 app.use(cors());
-app.use(express.json());
+app.use(helmet());
+app.use(morgan("dev"));
 
-// Import routes
-const authRoutes = require("./routes/authRoutes");
-const questionRoutes = require("./routes/questionRoutes");  // 👈 add this
-const interviewRoutes = require("./routes/interviewRoutes");
-const analyticsRoutes = require("./routes/analyticsRoutes");
+const apiLimiter = rateLimit({ windowMs: 60 * 1000, max: 60 });
+app.use("/api/", apiLimiter);
 
-// existing routes...
-app.use("/api/analytics", analyticsRoutes);
+// Routes
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/interview", require("./routes/interviewRoutes"));
+app.use("/api/analytics", require("./routes/analyticsRoutes"));
 
-app.use("/api/interview", interviewRoutes);
-
-
-// Use routes
-app.use("/api/auth", authRoutes);
-app.use("/api/questions", questionRoutes);   // 👈 add this
-
-// Database connection
-mongoose
-  .connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.error(err));
+  .catch((e) => console.error("Mongo error:", e));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

@@ -1,14 +1,12 @@
-const mongoose = require("mongoose");
+const { Schema, model, Types } = require("mongoose");
 
-const interviewSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  },
-  role: { type: String, required: true },
-  questions: [{ type: mongoose.Schema.Types.ObjectId, ref: "Question" }],
-  createdAt: { type: Date, default: Date.now }
-});
+const interviewSchema = new Schema({
+  user: { type: Types.ObjectId, ref: "User", required: true },
+  topic: { type: String, required: true },
+  difficulty: { type: String, required: true },
+  status: { type: String, enum: ["active","finished"], default: "active" },
+  startedAt: { type: Date, default: Date.now },
+  endedAt: { type: Date }
+}, { timestamps: true });
 
-module.exports = mongoose.model("Interview", interviewSchema);
+module.exports = model("Interview", interviewSchema);

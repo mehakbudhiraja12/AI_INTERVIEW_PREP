@@ -1,19 +1,11 @@
-const mongoose = require("mongoose");
+const { Schema, model, Types } = require("mongoose");
 
-const answerSchema = new mongoose.Schema({
-  question: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Question",
-    required: true
-  },
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  },
-  text: { type: String, required: true },
-  feedback: { type: String },
-  score: { type: Number, default: 0 }
-});
+const answerSchema = new Schema({
+  question: { type: Types.ObjectId, ref: "Question", required: true },
+  user: { type: Types.ObjectId, ref: "User", required: true },
+  response: { type: String, required: true },
+  score: { type: Number, min: 0, max: 100 },       // optional
+  feedback: { type: String }                        // optional
+}, { timestamps: true });
 
-module.exports = mongoose.model("Answer", answerSchema);
+module.exports = model("Answer", answerSchema);
